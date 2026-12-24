@@ -1,2 +1,1 @@
 - Built on Felix 0.8.0: the client crates, the compose files, CI and the Felix chart the self-hosting guide installs. It needs a Felix 0.8 broker and control plane.
-- Moving from 0.7 keeps no data: Felix 0.8 cannot read it, so start on empty volumes ([self-hosting](docs/self-hosting.md#from-felix-07-to-08)).
