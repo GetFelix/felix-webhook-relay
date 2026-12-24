@@ -1,2 +1,0 @@
-- An endpoint's health no longer reports `possibly_trimmed` for offsets that Felix used for itself, after a broker restart or failover. It still reports records that retention may have trimmed.
-- The lag on the admin page no longer counts offsets below the oldest record a source still holds.

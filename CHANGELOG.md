@@ -4,6 +4,19 @@ Each release's section is its GitHub release notes.
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-24
+
+### Changed
+- Moving from 0.7 keeps no data: Felix 0.8 cannot read it, so start on empty volumes ([self-hosting](docs/self-hosting.md#from-felix-07-to-08)).
+- Built on Felix 0.8.1: the client crates, the compose files, CI and the Felix chart the self-hosting guide installs. It needs a Felix 0.8 broker and control plane.
+
+### Fixed
+- An endpoint's health no longer reports `possibly_trimmed` for offsets that Felix used for itself, after a broker restart or failover. It still reports records that retention may have trimmed.
+- The lag on the admin page no longer counts offsets below the oldest record a source still holds.
+
+### Documentation
+- Status badges in the README.
+
 ## [0.3.0] - 2026-11-09
 
 This release uses Felix 0.7.0 and needs a Felix 0.7 broker and control plane.
