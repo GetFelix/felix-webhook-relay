@@ -316,9 +316,7 @@ A claim can still lapse: an extension is the shard leader's memory, so a
 failover drops it. The worker then keeps the record in hand and does not
 poll, so nothing else takes it, and Felix accepts the acknowledgement after
 the claim lapsed (`tracker.rs`, `GroupTracker::ack`, "Acknowledging something
-already settled is not an error"). The same holds against a broker without
-`FEATURE_GROUP_CLAIM_CONTROL` (before 0.6.0-preview.4), where the worker only
-holds records.
+already settled is not an error").
 
 **Attempts.** Felix counts an attempt each time it hands a record out, a
 redelivery after `group_nack_after` included, and gives up on a record at

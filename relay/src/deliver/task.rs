@@ -117,15 +117,13 @@ impl Task {
         // then would hand out newer records ahead of them.
         tokio::time::sleep(self.app.config.claim_wait).await;
         let felix = Arc::clone(&self.tenant.felix);
-        if self.felix().client().await.supports_group_claim_control() {
-            let group = Group {
-                felix: Arc::clone(&felix),
-                endpoint: self.endpoint.clone(),
-                stream: self.stream.clone(),
-                group: self.group.clone(),
-            };
-            self.claims = Some(Claims::start(group, self.app.config.claim_wait));
-        }
+        let group = Group {
+            felix: Arc::clone(&felix),
+            endpoint: self.endpoint.clone(),
+            stream: self.stream.clone(),
+            group: self.group.clone(),
+        };
+        self.claims = Some(Claims::start(group, self.app.config.claim_wait));
         let batch = match self.mode {
             Mode::Ordered => ORDERED_BATCH,
             Mode::Unordered => self.window,
