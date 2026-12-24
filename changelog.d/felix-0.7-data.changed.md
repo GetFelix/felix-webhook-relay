@@ -1,1 +1,0 @@
-- Moving from 0.7 keeps no data: Felix 0.8 cannot read it, so start on empty volumes ([self-hosting](docs/self-hosting.md#from-felix-07-to-08)).
