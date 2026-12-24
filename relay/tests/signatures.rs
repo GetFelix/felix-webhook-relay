@@ -158,6 +158,9 @@ async fn every_scheme_refuses_bad_and_stale_signatures_before_the_log() {
         .send(&format!("/in/{TENANT}/{source}/{token}"), &[], b"{}")
         .await;
     assert_eq!(good.status(), StatusCode::ACCEPTED);
+    let accepted = good.json::<serde_json::Value>().await.unwrap()["offset"]
+        .as_u64()
+        .unwrap();
     for path in [
         format!("/in/{TENANT}/{source}/wrong"),
         format!("/in/{TENANT}/{source}"),
@@ -172,7 +175,7 @@ async fn every_scheme_refuses_bad_and_stale_signatures_before_the_log() {
             .status();
         assert_eq!(status, StatusCode::UNAUTHORIZED, "{path}");
     }
-    assert_eq!(tail(&format!("src.{source}")).await, 1);
+    assert_eq!(tail(&format!("src.{source}")).await, accepted + 1);
 }
 
 #[tokio::test]
