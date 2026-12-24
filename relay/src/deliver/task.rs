@@ -22,7 +22,8 @@ use felix_client::Client;
 use felix_relay_core::Envelope;
 use felix_relay_core::catalog::{Disabled, Endpoint, Mode, endpoint_key};
 use felix_relay_core::health::{Decision, Health, Outcome, State};
-use felix_wire::GroupRecord;
+use felix_relay_core::offsets::possibly_lost;
+use felix_wire::{GroupRecord, SkipReason};
 use futures_util::future::join_all;
 use tokio::time::Instant;
 
@@ -203,7 +204,7 @@ impl Task {
         if let Some(last) = self.last_offset
             && offset > last + 1
         {
-            self.reporter.gap(last + 1, offset - 1);
+            self.note_hole(last, &record).await;
         }
         // A record handed back after a backoff comes in below the last one.
         self.last_offset = self.last_offset.max(Some(offset));
@@ -237,6 +238,26 @@ impl Task {
             tries,
             refusals,
         }))
+    }
+
+    /// Report the hole below `record` if records may have been lost in it.
+    /// The broker does not tell its own entries from trimmed records, so this
+    /// asks what the stream still holds, only when there is a hole.
+    async fn note_hole(&self, last: u64, record: &GroupRecord) {
+        let oldest = match record.skipped_reason {
+            None | Some(SkipReason::Removed) => self
+                .tenant
+                .felix
+                .oldest(&self.stream)
+                .await
+                .inspect_err(|err| tracing::warn!("no oldest offset: {err:#}"))
+                .ok(),
+            // A re-form lost or skipped them, whatever retention holds.
+            Some(_) => None,
+        };
+        if let Some((from, to)) = possibly_lost(last, record.offset, oldest) {
+            self.reporter.gap(from, to);
+        }
     }
 
     /// Send every held record, at once, until each is settled. An ordered

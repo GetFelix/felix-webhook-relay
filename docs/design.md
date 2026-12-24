@@ -482,19 +482,22 @@ resumes where it was. The cost is a 30 s pause per endpoint on every restart
 and deploy. When #962 lands, the worker polls under a stable consumer
 identity, `<worker index>/<endpoint>`, and the wait goes away.
 
-**[felix#963](https://github.com/GetFelix/felix/issues/963): group records do
-not say how many offsets were skipped.** The broker settles generation-start
-records and retention-trimmed records without delivering them, so a hole in
-the offsets a group hands out is not necessarily a loss. The relay therefore
-cannot check contiguity by offset, and does not try. Ordering comes from the
-polling rule instead: one consumer per group, never polling with anything
-unsettled, so each poll hands out the lowest owed and unclaimed offsets in
-order. What the relay loses is detection: a record trimmed by retention before
-an endpoint reached it vanishes silently for that endpoint. Felix counts it
-(`trimmed_skipped`) but does not tell the consumer. Until #963 lands, the relay
-compares each record's offset to the last one it handled and, when the jump is
-more than one, records the hole on the endpoint's health entry as "possibly
-trimmed" for an operator to check against retention.
+**[felix#963](https://github.com/GetFelix/felix/issues/963): a skipped offset
+does not say whether it held a record.** The broker settles its own records
+(a new leader writes one after a restart or failover) and retention-trimmed
+records without delivering them, and gives both the same reason, so a hole in
+the offsets a group hands out is not necessarily a loss. Ordering therefore
+does not rest on contiguous offsets. It comes from the polling rule: one
+consumer per group, never polling with anything unsettled, so each poll hands
+out the lowest owed and unclaimed offsets in order. To detect trimming, when a
+record's offset jumps past the last one handled, the relay asks the stream for
+the oldest offset it still holds. Retention only removes the oldest records,
+so only the part of the hole below that offset can have been trimmed. That
+part goes on the endpoint's health entry as `possibly_trimmed`, for an operator
+to check against retention. The whole hole goes there if the question fails,
+or if the broker says a re-form lost or skipped the offsets. Without a jump,
+nothing extra is asked. A record trimmed before a worker's first poll is still
+not noticed.
 
 ## Replay
 

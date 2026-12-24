@@ -11,6 +11,7 @@ use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum::routing::get;
 use felix_relay_core::Envelope;
 use felix_relay_core::catalog::{Endpoint, Mode, Source};
+use felix_relay_core::offsets::lag;
 use felix_relay_core::signature::Scheme;
 use serde_json::Value;
 
@@ -98,7 +99,7 @@ async fn render(config: &Config, tenant: &Tenant, who: &Identity) -> anyhow::Res
     endpoints.sort_by_key(|(id, _)| *id);
     let felix = &tenant.felix;
 
-    let mut tails = std::collections::HashMap::new();
+    let mut bounds = std::collections::HashMap::new();
     let mut out = format!(
         r#"<header><h1>{name}</h1><span>Signed in as {} · <a href="/auth/logout">sign out</a></span></header>"#,
         esc(&who.name)
@@ -111,7 +112,7 @@ async fn render(config: &Config, tenant: &Tenant, who: &Identity) -> anyhow::Res
     for (id, source) in &sources {
         let stream = format!("src.{id}");
         let (oldest, tail) = felix.bounds(&stream).await.unwrap_or((0, 0));
-        tails.insert(id.to_string(), tail);
+        bounds.insert(id.to_string(), (oldest, tail));
         let oldest_at = match felix.read(&stream, oldest, tail, 1).await {
             Ok(records) => records
                 .first()
@@ -158,11 +159,13 @@ async fn render(config: &Config, tenant: &Tenant, who: &Identity) -> anyhow::Res
             .flatten()
             .and_then(|bytes| serde_json::from_slice(&bytes).ok())
             .unwrap_or(Value::Null);
-        let tail = tails.get(&endpoint.source).copied().unwrap_or(0);
-        let next = health["last_acked"]
-            .as_u64()
-            .map_or(endpoint.start_offset, |acked| acked + 1);
-        let lag = tail.saturating_sub(next);
+        let (oldest, tail) = bounds.get(&endpoint.source).copied().unwrap_or_default();
+        let lag = lag(
+            health["last_acked"].as_u64(),
+            endpoint.start_offset,
+            oldest,
+            tail,
+        );
         let state = match &endpoint.disabled {
             Some(disabled) => format!("<b class=bad>disabled</b>: {}", esc(&disabled.reason)),
             None => {

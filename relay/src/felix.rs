@@ -178,6 +178,21 @@ impl Felix {
         Ok((oldest.unwrap_or(0).min(tail), tail))
     }
 
+    /// The oldest offset `stream` still holds.
+    pub(crate) async fn oldest(&self, stream: &str) -> Result<u64> {
+        self.reader(1)
+            .await?
+            .subscribe_from(
+                &self.tenant,
+                &self.namespace,
+                stream,
+                Some(StartPosition::Earliest),
+            )
+            .await?
+            .start_offset()
+            .with_context(|| format!("{stream} reported no oldest offset"))
+    }
+
     /// Up to `limit` records of `stream` in `[from, to)`, in order. The
     /// broker skips some offsets, so fewer can come back than the range is wide.
     pub(crate) async fn read(

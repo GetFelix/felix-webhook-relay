@@ -268,6 +268,10 @@ will have to create again.
 With Docker Compose, stop the 0.7 install, delete its volumes, and start the
 new compose file. To be able to go back, take a backup first.
 
+`down -v` also deletes the `state` volume. If you put your own broker
+certificate and key there, copy them out first, and put them back before
+starting.
+
 ```bash
 docker compose down -v
 docker compose up -d

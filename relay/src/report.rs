@@ -80,7 +80,7 @@ impl Reporter {
         }
     }
 
-    /// Note a gap between two offsets the group handed out in a row.
+    /// Note offsets whose records may have been lost.
     pub(crate) fn gap(&self, from: u64, to: u64) {
         self.update(false, |report| {
             report.possibly_trimmed.push((from, to));
