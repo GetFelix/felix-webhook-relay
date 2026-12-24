@@ -13,6 +13,7 @@ use std::time::Duration;
 
 use axum::http::StatusCode;
 use common::{Endpoint, Received, Relay, TENANT, create_stream, eventually, felix, unique, within};
+use felix_client::StartPosition;
 use felix_relay_core::Envelope;
 use serde_json::{Value, json};
 
@@ -93,14 +94,28 @@ async fn the_offset_for_a_time_is_found_by_bisecting_the_log() {
             .unwrap();
     }
 
+    // A Raft shard's log starts with entries that are never delivered, so
+    // record `i` is not at offset `i`.
+    let mut log = client
+        .subscribe_from("relay", TENANT, &stream, Some(StartPosition::Earliest))
+        .await
+        .unwrap();
+    let event = tokio::time::timeout(Duration::from_secs(10), log.next_event())
+        .await
+        .expect("the first record")
+        .unwrap()
+        .expect("an open subscription");
+    let first = event.offset.expect("an offset");
+
     let relay = Relay::start("admin", &[]).await;
     for (at, expected) in [
+        // Anything up to the first record answers the start of the log.
         (base - 1, 0),
         (base, 0),
-        (base + 1, 1),
-        (base + 10 * (records / 3), records / 3),
-        (base + 10 * (records - 1), records - 1),
-        (base + 10 * records, records),
+        (base + 1, first + 1),
+        (base + 10 * (records / 3), first + records / 3),
+        (base + 10 * (records - 1), first + records - 1),
+        (base + 10 * records, first + records),
     ] {
         let answer = relay
             .admin(
