@@ -2,9 +2,9 @@
 
 Each release's section is its GitHub release notes.
 
-## Unreleased
+## [Unreleased]
 
-## 0.4.0 - 2026-12-24
+## [0.4.0] - 2026-12-24
 
 ### Changed
 - Moving from 0.7 keeps no data: Felix 0.8 cannot read it, so start on empty volumes ([self-hosting](docs/self-hosting.md#from-felix-07-to-08)).
