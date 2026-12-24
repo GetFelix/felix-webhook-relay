@@ -50,9 +50,8 @@ pub struct HealthReport {
     pub failing_since: Option<u64>,
     pub last_error: Option<String>,
     pub last_acked: Option<u64>,
-    /// Gaps in the offsets the group handed out. A gap is usually a record
-    /// the broker settled without delivering, but it can be one retention
-    /// trimmed before the endpoint reached it (felix#963).
+    /// Offsets the group passed over that may have held records: retention
+    /// may have trimmed them before the endpoint reached them.
     pub possibly_trimmed: Vec<(u64, u64)>,
     /// Which process wrote this, so two workers on one endpoint show up.
     pub reporter: String,

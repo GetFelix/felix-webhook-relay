@@ -257,6 +257,30 @@ The `tokens` service renews the broker's token every quarter of
 periodic restart. `FELIX_TOKEN_TTL_SECONDS` must stay longer than that
 interval.
 
+### From Felix 0.7 to 0.8
+
+This is not an upgrade in place. Felix 0.8 cannot read what 0.7 wrote, and
+refuses to start on it without changing it. Events still waiting for delivery,
+the replay history, and everything made on the admin page (sources, endpoints
+and their secrets) start over. Let deliveries finish first, and note what you
+will have to create again.
+
+With Docker Compose, stop the 0.7 install, delete its volumes, and start the
+new compose file. To be able to go back, take a backup first.
+
+`down -v` also deletes the `state` volume. If you put your own broker
+certificate and key there, copy them out first, and put them back before
+starting.
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+On Kubernetes, follow Felix's
+[upgrading to 0.8](https://docs.getfelix.dev/release-notes/upgrading-to-0-8/)
+and install both charts on empty volumes.
+
 ## Kubernetes
 
 `deploy/helm/felix-webhook-relay` runs the relay next to a release of the
@@ -285,7 +309,7 @@ upgrades to three delivery workers.
    database, and the broker settings above.
 
    ```bash
-   git clone --depth 1 --branch v0.7.3 https://github.com/GetFelix/felix
+   git clone --depth 1 --branch v0.8.1 https://github.com/GetFelix/felix
    helm install felix felix/deploy/helm/felix -f felix-values.yaml
    ```
 

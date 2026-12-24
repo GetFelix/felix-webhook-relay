@@ -64,12 +64,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
-name = "arraydeque"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7d902e3d592a523def97af8f317b08ce16b7ab854c1985a0c671e6f15cebc236"
-
-[[package]]
 name = "atomic-waker"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -437,9 +431,9 @@ dependencies = [
 
 [[package]]
 name = "felix-client"
-version = "0.7.3"
+version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "900b3bc30322f9f8edeacb42f5e4d2233db4f9c8f2dd2881a1928ddbd92cb1b7"
+checksum = "107778f1699ce1a85e6bb2c0b6cbf96a560080aec2ffb6052d397f3949673ea3"
 dependencies = [
  "ahash",
  "anyhow",
@@ -503,9 +497,9 @@ dependencies = [
 
 [[package]]
 name = "felix-transport"
-version = "0.7.3"
+version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "83fac051f7b6f38de810584d638f0a371e356a24e92185d0bfce36a66e019eb5"
+checksum = "3b69942b2b90cdab8aadd8194e4fc93d095656ae2c262e81a8217ca8b16d1f26"
 dependencies = [
  "anyhow",
  "libc",
@@ -519,9 +513,9 @@ dependencies = [
 
 [[package]]
 name = "felix-wire"
-version = "0.7.3"
+version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e755a63d9e96b5e0c7d5dbde9143b21a24c6cd4ce8884fc1f014e9e00187edd5"
+checksum = "a016f5b0da926c8816ad5b4ab0a2c9b92c4539292408aa7b93b758aa4f1d1fdb"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -660,11 +654,10 @@ dependencies = [
 
 [[package]]
 name = "granit-parser"
-version = "2.1.0"
+version = "3.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "05f05586d4d4df3d47123207826c40b252728b438a1a07bad3c01ee6bea401df"
+checksum = "0c0c9c8d86604ffb2ea33fd74af1c56902afeabd6570996f27088cd56cbcdaec"
 dependencies = [
- "arraydeque",
  "smallvec",
 ]
 
@@ -1059,9 +1052,9 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "metrics"
-version = "0.24.6"
+version = "0.25.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "89550ee9f79e88fef3119de263694973a8adb26c21d75322164fb8c493039fe2"
+checksum = "eb1b882a87a42420c952fbb7173ff4fa5d380b51eb26c95bf77435811201db7a"
 dependencies = [
  "portable-atomic",
  "rapidhash",
@@ -1571,9 +1564,9 @@ dependencies = [
 
 [[package]]
 name = "serde-saphyr"
-version = "2.0.0"
+version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a253edfdea34032da21af84e16fcc94f4c7a6ba237f9f3bc2dbf43cea8535c44"
+checksum = "cc57e92db721674b093ae5f4381b58270e51703cb03c967c9b9cbb3a3195fe58"
 dependencies = [
  "annotate-snippets",
  "encoding_rs_io",
